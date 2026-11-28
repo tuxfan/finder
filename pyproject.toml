@@ -24,3 +24,6 @@ Repository = "https://github.com/tuxfan/finder"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.data-files]
+"share/tuxfan-finder" = ["NEWS.md"]

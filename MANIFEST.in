@@ -1,1 +1,2 @@
-include CMakeLists.txt cmake/Clean.cmake cmake/EnsureVenv.cmake
+include CMakeLists.txt NEWS.md
+include cmake/Clean.cmake cmake/EnsureVenv.cmake cmake/Release.cmake cmake/Release.py cmake/Version.py

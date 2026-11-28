@@ -69,20 +69,31 @@ To load completion automatically whenever you activate the virtual environment w
 
 Completion suggests subcommands, directory paths, options, and values for `--view`. It also supports the `finder-set-view` command.
 
-## Build and publish
+## Release to PyPI
 
-From the repository root, install the build and upload tools in a virtual environment, then build and validate the source distribution and wheel.
-
-```bash
-python -m pip install build twine
-python -m build
-python -m twine check --strict dist/*
-```
-
-To publish version 0.1.0 with a PyPI account, upload the two artifacts and use a PyPI API token when Twine prompts for a password.
+Commit the release changes and their user-facing bullets in [UNRELEASED.md](UNRELEASED.md) before starting. The full release target requires a clean branch checkout and a configured Git identity.
 
 ```bash
-python -m twine upload --username __token__ \
-  dist/tuxfan_finder-0.1.0-py3-none-any.whl \
-  dist/tuxfan_finder-0.1.0.tar.gz
+cmake -S . -B .cmake-build
+cmake --build .cmake-build --target release
 ```
+
+This checks PyPI for the published version, finalizes [NEWS.md](NEWS.md), verifies the CLI, commits the release metadata, and creates an annotated local `vVERSION` tag. It builds the wheel and source distribution from that tag into `.cmake-build/dist/<version>/`, then verifies and uploads them with Twine. Push the Git commit and tag separately. When using a PyPI API token, supply `__token__` as the Twine username and the token as the password.
+
+To review the notes and artifacts before publishing, run the stages separately:
+
+```bash
+cmake --build .cmake-build --target release-preflight
+cmake --build .cmake-build --target update-deps
+cmake --build .cmake-build --target prepare-release
+git diff -- NEWS.md UNRELEASED.md pyproject.toml
+cmake --build .cmake-build --target tag-release
+cmake --build .cmake-build --target package-release
+cmake --build .cmake-build --target dist-check
+# Review the wheel, source distribution, and release.json before uploading.
+cmake --build .cmake-build --target upload-pypi
+```
+
+`prepare-release` keeps the local version if it is newer than PyPI's version or if this is the first release. Otherwise it selects the next patch version. Use `check-version` to compare versions, or `bump-version` to update just the version in `pyproject.toml`.
+
+The release wheel and source archive include the finalized notes. `release.json` records the tag, commit, and SHA-256 hashes. Upload requires a clean checkout at the tag and the original, verified artifacts. If a build or upload fails after tagging, resume with `package-release` or `upload-pypi` as appropriate. Use `package` for development builds of the working tree.

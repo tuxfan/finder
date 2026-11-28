@@ -10,12 +10,16 @@ set(FINDER_VENV_PYTHON "${FINDER_VENV_BIN}/python")
 
 # Keep local distribution directories in sync with the Python package version.
 set(finder_pyproject "${CMAKE_CURRENT_SOURCE_DIR}/pyproject.toml")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${finder_pyproject}")
-file(STRINGS "${finder_pyproject}" finder_version_line REGEX "^version[ \t]*=")
-if(NOT finder_version_line MATCHES "^version[ \t]*=[ \t]*\"([^\"]+)\"")
-    message(FATAL_ERROR "Could not read the project version from pyproject.toml")
-endif()
-set(FINDER_VERSION "${CMAKE_MATCH_1}")
+set(finder_version_script "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Version.py")
+set(finder_release_script "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Release.py")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${finder_pyproject}" "${finder_version_script}")
+execute_process(
+    COMMAND "${Python3_EXECUTABLE}" -B "${finder_version_script}" "${finder_pyproject}" --local
+    OUTPUT_VARIABLE FINDER_VERSION
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    COMMAND_ERROR_IS_FATAL ANY
+)
 set(FINDER_DIST_DIR "${CMAKE_CURRENT_BINARY_DIR}/dist/${FINDER_VERSION}")
 
 add_custom_target(clean-all
@@ -87,5 +91,67 @@ add_custom_target(dist-check
     DEPENDS venv
     USES_TERMINAL
     COMMENT "Checking the built Python distributions"
+    VERBATIM
+)
+
+add_custom_target(check-version
+    COMMAND "${Python3_EXECUTABLE}" -B "${finder_version_script}" "${finder_pyproject}"
+    USES_TERMINAL
+    VERBATIM
+)
+
+add_custom_target(bump-version
+    COMMAND "${Python3_EXECUTABLE}" -B "${finder_version_script}" "${finder_pyproject}" --bump
+    USES_TERMINAL
+    VERBATIM
+)
+
+add_custom_target(release-preflight
+    COMMAND "${Python3_EXECUTABLE}" -B "${finder_release_script}" preflight
+        --source "${CMAKE_CURRENT_SOURCE_DIR}"
+    USES_TERMINAL
+    VERBATIM
+)
+
+add_custom_target(prepare-release
+    COMMAND "${Python3_EXECUTABLE}" -B "${finder_release_script}" prepare
+        --source "${CMAKE_CURRENT_SOURCE_DIR}"
+    USES_TERMINAL
+    COMMENT "Selecting the release version and finalizing NEWS.md"
+    VERBATIM
+)
+
+add_custom_target(tag-release
+    COMMAND "${Python3_EXECUTABLE}" -B "${finder_release_script}" tag
+        --source "${CMAKE_CURRENT_SOURCE_DIR}"
+    DEPENDS verify
+    USES_TERMINAL
+    COMMENT "Committing release metadata and creating an annotated tag"
+    VERBATIM
+)
+
+add_custom_target(package-release
+    COMMAND "${FINDER_VENV_PYTHON}" -B "${finder_release_script}" build
+        --source "${CMAKE_CURRENT_SOURCE_DIR}" --dist "${FINDER_DIST_DIR}"
+    DEPENDS venv
+    USES_TERMINAL
+    COMMENT "Building distributions from the annotated release tag"
+    VERBATIM
+)
+
+add_custom_target(upload-pypi
+    COMMAND "${FINDER_VENV_PYTHON}" -B "${finder_release_script}" upload
+        --source "${CMAKE_CURRENT_SOURCE_DIR}" --dist "${FINDER_DIST_DIR}"
+    DEPENDS dist-check
+    USES_TERMINAL
+    COMMENT "Checking release provenance and uploading distributions to PyPI"
+    VERBATIM
+)
+
+add_custom_target(release
+    COMMAND "${CMAKE_COMMAND}" "-DFINDER_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+        "-DFINDER_BUILD_CONFIG=$<CONFIG>" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Release.cmake"
+    USES_TERMINAL
+    COMMENT "Preparing, verifying, packaging, and publishing a Finder release"
     VERBATIM
 )
