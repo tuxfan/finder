@@ -52,6 +52,7 @@ add_custom_target(install-editable ALL
 
 add_custom_target(update-deps
     COMMAND "${FINDER_VENV_PYTHON}" -m pip install --upgrade pip setuptools wheel build twine
+        "truststore; sys_platform == 'darwin' and python_version >= '3.10'"
     DEPENDS venv
     USES_TERMINAL
     COMMENT "Installing or upgrading Python build and validation tools"

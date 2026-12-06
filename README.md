@@ -81,7 +81,9 @@ cmake -S . -B .cmake-build
 cmake --build .cmake-build --target release
 ```
 
-This checks PyPI for the published version, finalizes [NEWS.md](NEWS.md), verifies the CLI, commits the release metadata, and creates an annotated local `vVERSION` tag. It builds the wheel and source distribution from that tag into `.cmake-build/dist/<version>/`, then verifies and uploads them with Twine. Push the Git commit and tag separately. When using a PyPI API token, supply `__token__` as the Twine username and the token as the password.
+This checks PyPI for the published version, finalizes [NEWS.md](NEWS.md), verifies the CLI, commits the release metadata, and creates an annotated local `vVERSION` tag. It builds the wheel and source distribution from that tag into `.cmake-build/dist/<version>/`, then verifies and uploads them with Twine. Push the Git commit and tag separately. Twine prompts for a PyPI API token when needed.
+
+On macOS with Python 3.10 or newer, `upload-pypi` uses the macOS certificate trust store. The `update-deps` target installs the required `truststore` package in the release virtual environment.
 
 To review the notes and artifacts before publishing, run the stages separately:
 

@@ -204,6 +204,24 @@ def check_artifacts(root, directory):
     return artifacts(directory, version)
 
 
+def upload_distributions(files):
+    command = [sys.executable, "-m", "twine"]
+    if sys.platform == "darwin" and sys.version_info >= (3, 10):
+        program = """\
+import runpy
+
+try:
+    import truststore
+except ModuleNotFoundError:
+    raise SystemExit("Run the update-deps target to install truststore for PyPI uploads.")
+
+truststore.inject_into_ssl()
+runpy.run_module("twine", run_name="__main__", alter_sys=True)
+"""
+        command = [sys.executable, "-c", program]
+    subprocess.run([*command, "upload", *map(str, files)], check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("preflight", "prepare", "tag", "build", "upload"))
@@ -228,10 +246,7 @@ def main():
             if args.action == "build":
                 build_release(root, directory)
             else:
-                files = check_artifacts(root, directory)
-                subprocess.run(
-                    [sys.executable, "-m", "twine", "upload", *map(str, files)], check=True,
-                )
+                upload_distributions(check_artifacts(root, directory))
     except (OSError, ValueError, KeyError, TypeError, BadZipFile, tarfile.TarError,
             subprocess.CalledProcessError) as error:
         if isinstance(error, subprocess.CalledProcessError) and error.stderr:
