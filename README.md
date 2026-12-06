@@ -50,10 +50,13 @@ finder set-view ~/Desktop --view icon
 
 - `test-view` previews changes without writing files or relaunching Finder.
 - `set-view` applies changes and saves the first original of each changed store as `.DS_Store.finder-view.bak`.
+- `--dryrun` previews changes without writing files or relaunching Finder. It works with `finder set-view` and `finder-set-view`.
 - `--view` accepts `list` (the default), `icon`, `column`, and `gallery`.
 - `--alphabetical` sets Name (A–Z) and disables grouping in List view.
 - `--no-include-parent` skips the target folder's record in its parent's existing store.
 - `--no-relaunch-finder` keeps Finder running while `set-view` writes. By default, `set-view` quits Finder before writing and reopens it afterward to clear its cache. This can close Finder windows, and macOS may ask for permission to control Finder.
+
+`finder-set-view` also applies changes and relaunches Finder by default. Pass `--include-parent` with this spelling to update the target folder's record in its parent's existing store.
 
 The tool skips paths with insufficient permissions. Finder preferences such as **Keep folders on top** can affect the displayed order across Finder windows. Run `finder --help` or `finder set-view --help` for command details.
 

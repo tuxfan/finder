@@ -227,6 +227,18 @@ def add_view_options(parser, *, include_parent=False):
     parser.set_defaults(view_parser=parser)
 
 
+def add_set_view_options(parser, *, include_parent):
+    add_view_options(parser, include_parent=include_parent)
+    parser.add_argument(
+        "--dryrun", dest="apply", action="store_false",
+        help="preview changes without writing files or relaunching Finder",
+    )
+    parser.add_argument(
+        "--relaunch-finder", action=argparse.BooleanOptionalAction, default=True,
+        help="quit Finder before writing and reopen it afterward (default: enabled; can close Finder windows)",
+    )
+
+
 def finder_command(script):
     result = subprocess.run(
         ["/usr/bin/osascript", "-e", script],
@@ -279,7 +291,8 @@ def main():
                     Skip the root folder's record in its parent's existing store.
                     The parent record is included by default.
 
-Option for set-view
+Options for set-view
+  --dryrun          Preview changes without writing files or relaunching Finder.
   --no-relaunch-finder
                     Keep Finder running. By default, set-view quits Finder before writing
                     and reopens it afterward. This can close Finder windows.
@@ -299,12 +312,7 @@ Run finder COMMAND --help for details on a command.""",
             "set-view", help=apply_help, description=apply_help,
             epilog="The first original of each changed store is saved as .DS_Store.finder-view.bak.",
         )
-        add_view_options(set_view, include_parent=True)
-        set_view.add_argument(
-            "--relaunch-finder", action=argparse.BooleanOptionalAction, default=True,
-            help="quit Finder before writing and reopen it afterward (default: enabled; can close Finder windows)",
-        )
-        set_view.add_argument("--apply", action="store_true", default=True, help=argparse.SUPPRESS)
+        add_set_view_options(set_view, include_parent=True)
         test_help = "Preview folder view changes without writing to disk."
         test_view = subcommands.add_parser("test-view", help=test_help, description=test_help)
         add_view_options(test_view, include_parent=True)
@@ -318,9 +326,11 @@ Run finder COMMAND --help for details on a command.""",
         )
         completion_parser.set_defaults(run_completion=True)
     else:
-        command = argparse.ArgumentParser(description=__doc__)
-        add_view_options(command)
-        command.add_argument("--apply", action="store_true", help="write changes and keep the first backup; default is preview")
+        command = argparse.ArgumentParser(
+            description="Apply folder view changes immediately.",
+            epilog="The first original of each changed store is saved as .DS_Store.finder-view.bak.",
+        )
+        add_set_view_options(command, include_parent=False)
     args = command.parse_args()
     if getattr(args, "run_completion", False):
         if args.shell == "install":
@@ -346,7 +356,7 @@ Run finder COMMAND --help for details on a command.""",
         print("Scanned 0 stores, skipped 1 path for permissions, 0 errors.")
         return 0
 
-    if getattr(args, "relaunch_finder", False):
+    if args.apply and getattr(args, "relaunch_finder", False):
         return update_with_finder_relaunch(args, root)
     return update_folders(args, root)
 

@@ -9,7 +9,7 @@ import tempfile
 SHELLS = ("bash", "zsh", "fish")
 COMMANDS = ("set-view", "test-view", "completion")
 VIEW_OPTIONS = ("--view", "--alphabetical", "--include-parent", "--no-include-parent")
-RELAUNCH_OPTIONS = ("--relaunch-finder", "--no-relaunch-finder")
+SET_VIEW_OPTIONS = ("--dryrun", "--relaunch-finder", "--no-relaunch-finder")
 HELP_OPTIONS = ("-h", "--help")
 DIRECTORIES = ":directories"
 
@@ -81,7 +81,7 @@ def candidates(words, views):
         return ()
     executable, *arguments, prefix = words
     if Path(executable).name == "finder-set-view":
-        options = (*VIEW_OPTIONS, "--apply", *HELP_OPTIONS)
+        options = (*VIEW_OPTIONS, *SET_VIEW_OPTIONS, *HELP_OPTIONS)
     else:
         if not arguments:
             return matching((*COMMANDS, *HELP_OPTIONS), prefix)
@@ -94,7 +94,7 @@ def candidates(words, views):
             return ()
         options = (*VIEW_OPTIONS, *HELP_OPTIONS)
         if command == "set-view":
-            options = (*options, *RELAUNCH_OPTIONS)
+            options = (*options, *SET_VIEW_OPTIONS)
 
     wants_view = False
     has_directory = False
