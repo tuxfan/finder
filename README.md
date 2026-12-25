@@ -21,17 +21,17 @@ With CMake 3.24 or later and Python 3.9 or later, run these commands from the re
 ```bash
 cmake -S . -B .cmake-build
 cmake --build .cmake-build
-source .venv/bin/activate
+source .cmake-build/venv/bin/activate
 finder --help
 ```
 
-The default build creates or reuses the repository's `.venv` and installs the package in editable mode. Set `-DFINDER_VENV_DIR=/path/to/venv` at configure time to use another environment, or `-DPython3_EXECUTABLE=/path/to/python3` to choose the interpreter used to create it.
+The default build creates or reuses `venv` in the CMake build directory and installs the package in editable mode. Set `-DFINDER_VENV_DIR=/path/to/venv` at configure time to use another environment, or `-DPython3_EXECUTABLE=/path/to/python3` to choose the interpreter used to create it. An existing build keeps its cached path. To switch it to the new default, run `cmake -S . -B .cmake-build -U FINDER_VENV_DIR`.
 
 Run a target with `cmake --build .cmake-build --target <target>`.
 
 | Target | Purpose |
 | --- | --- |
-| `venv` | Create the virtual environment with the `finder` prompt if needed. |
+| `venv` | Create a virtual environment with the `finder` prompt at `venv` in the build directory, or at the configured path. |
 | `install-editable` | Install the checkout in editable mode and configure shell completion. This is the default build. |
 | `update-deps` | Install or upgrade the Python build and validation tools. |
 | `pip-check` | Check the installed package's dependencies. |

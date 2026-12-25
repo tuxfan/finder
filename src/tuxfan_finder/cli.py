@@ -216,7 +216,7 @@ def write_store(path, version, records, updates, store_class, entry_class):
 
 
 def add_view_options(parser, *, include_parent=False):
-    parser.add_argument("directory", type=Path, help="root directory to scan recursively")
+    parser.add_argument("directory", metavar="DIRECTORY", type=Path, help="root directory to scan recursively")
     parser.add_argument("--view", choices=VIEWS, default="list", help="Finder view (default: list)")
     parser.add_argument("--alphabetical", action="store_true", help="in List view, sort A–Z by Name and disable grouping")
     parent_default = "included" if include_parent else "excluded"
@@ -283,8 +283,13 @@ def main():
         command = argparse.ArgumentParser(
             description=__doc__,
             formatter_class=argparse.RawDescriptionHelpFormatter,
-            epilog=f"""Options for set-view and test-view
-  DIRECTORY         Root directory to scan recursively.
+            epilog=f"""View command usage
+  finder set-view DIRECTORY [OPTIONS]
+  finder test-view DIRECTORY [OPTIONS]
+
+  DIRECTORY         Required root directory to scan recursively.
+
+Options for set-view and test-view
   --view VIEW       Choose {", ".join(VIEWS)} (default: list).
   --alphabetical    In List view, sort A–Z by Name and turn off grouping.
   --no-include-parent

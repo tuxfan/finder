@@ -3,7 +3,7 @@ project(tuxfan_finder LANGUAGES NONE)
 
 find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
 
-set(FINDER_VENV_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.venv" CACHE PATH
+set(FINDER_VENV_DIR "${CMAKE_CURRENT_BINARY_DIR}/venv" CACHE PATH
     "Virtual environment used by the finder build targets")
 set(FINDER_VENV_BIN "${FINDER_VENV_DIR}/bin")
 set(FINDER_VENV_PYTHON "${FINDER_VENV_BIN}/python")
